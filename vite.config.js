@@ -42,17 +42,18 @@ export default defineConfig({
 
   /* 1.3  resolve.alias                                               */
   // Atajos de importación: evita ../../../../
-  // · Mejora la legibilidad y el refactor.
-  // · Funciona en JS, TS, CSS, Vue, etc.
+  // · src/kit: el framework. src/app: tu aplicación.
+  // · Gana el primero que coincide: '@kit' exacto va antes que '@kit/…'.
   resolve: {
-    alias: {
-      '@kit': path.resolve(__dirname, './src/kit.js'), // punto de entrada único: import { … } from '@kit'
-      '@': path.resolve(__dirname, './src'),
-      '@core': path.resolve(__dirname, './src/core'),
-      '@components': path.resolve(__dirname, './src/components'),
-      '@features': path.resolve(__dirname, './src/features'),
-      '@shared': path.resolve(__dirname, './src/shared')
-    },
+    alias: [
+      { find: /^@kit$/, replacement: path.resolve(__dirname, './src/kit/index.js') }, // import { … } from '@kit'
+      { find: /^@kit\//, replacement: path.resolve(__dirname, './src/kit') + '/' },  // módulos internos (uso avanzado)
+      { find: /^@app\//, replacement: path.resolve(__dirname, './src/app') + '/' },
+      { find: /^@pages\//, replacement: path.resolve(__dirname, './src/app/pages') + '/' },
+      { find: /^@components\//, replacement: path.resolve(__dirname, './src/app/components') + '/' },
+      { find: /^@features\//, replacement: path.resolve(__dirname, './src/app/features') + '/' },
+      { find: /^@\//, replacement: path.resolve(__dirname, './src') + '/' }
+    ],
   },
 
 /* ================================================================== */

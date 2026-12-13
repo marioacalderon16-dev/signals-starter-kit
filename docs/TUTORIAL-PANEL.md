@@ -61,8 +61,9 @@ Esto hace que cada pieza se pueda probar y cambiar por separado. Si mañana camb
 ### Los archivos
 
 ```
-src/
-├── config/app.js                       # URL de la API y timeout (desde .env)
+src/app/
+├── config.js                           # URL de la API y timeout (desde .env)
+├── routes.js                           # Rutas del panel y sus guards
 ├── services/
 │   ├── api.js                          # Un único HttpClient con token automático
 │   ├── auth.service.js                 # POST /auth/login
@@ -71,12 +72,11 @@ src/
 │   ├── sesion.state.js                 # Signal de sesión, persistido
 │   ├── auth.guards.js                  # requiereSesion, soloInvitados
 │   └── auth.actions.js                 # iniciarSesion, cerrarSesion
-└── components/
-    ├── admin/AdminLayout.js            # Layout del panel (se declara en las rutas)
-    └── pages/
-        ├── LoginPage.js
-        ├── ProductosPage.lazy.js       # Se descarga solo al entrar en el panel
-        └── ProductoEditarPage.lazy.js
+├── components/admin/AdminLayout.js     # Layout del panel (se declara en las rutas)
+└── pages/
+    ├── LoginPage.js
+    ├── ProductosPage.lazy.js           # Se descarga solo al entrar en el panel
+    └── ProductoEditarPage.lazy.js
 ```
 
 Todo se importa desde un único sitio, `'@kit'`: signals, `h`, `For`, `Show`, `Link`, `resource`, `navigate`, `persist`…
@@ -115,7 +115,7 @@ Antes de hablar con ninguna API, montamos la estructura completa con **páginas 
 
 ```js
 /**
- * src/features/auth/sesion.state.js
+ * src/app/features/auth/sesion.state.js
  *
  * Sesión del usuario: un signal persistido en localStorage
  */
@@ -140,13 +140,13 @@ export const borrarSesion = () => sesion.set(null)
 
 `sesionValida()` es una función, no un `computed`: depende de la hora (`Date.now()`), que no es reactiva. Se comprueba al navegar, que es justo cuando la necesitamos.
 
-> **Las rutas se registran en `main.js`.** El kit ya trae en `src/main.js` la línea `registerRoutes(routes)`: el router no importa `routes.config.js` por su cuenta. Por eso los guards y la sesión pueden importar `'@kit'` sin crear ningún ciclo de importación.
+> **Las rutas se registran en `main.js`.** El kit ya trae en `src/main.js` la línea `registerRoutes(routes)`: el kit no importa `src/app/routes.js` (ni nada de `src/app`). Por eso los guards y la sesión pueden importar `'@kit'` sin crear ningún ciclo de importación.
 
 ### Los guards
 
 ```js
 /**
- * src/features/auth/auth.guards.js
+ * src/app/features/auth/auth.guards.js
  *
  * Guards de rutas: funciones puras que solo leen la sesión. Se evalúan al navegar;
  * para redirigir devuelven una ruta (no llaman a navigate).
@@ -171,7 +171,7 @@ Los guards viven en su propio archivo y **solo leen la sesión**: no navegan, **
 
 ```js
 /**
- * src/features/auth/auth.actions.js
+ * src/app/features/auth/auth.actions.js
  *
  * Acciones de sesión: combinan estado y navegación
  */
@@ -196,7 +196,7 @@ export function cerrarSesion() {
 
 ### Las rutas
 
-En `src/features/router/routes.config.js`, importa los guards y añade las rutas del panel:
+En `src/app/routes.js`, importa los guards y añade las rutas del panel:
 
 ```js
 import { requiereSesion, soloInvitados } from '@features/auth/auth.guards.js'
@@ -216,7 +216,7 @@ export const routes = [
     title: 'Productos',
     layout: 'AdminLayout',
     beforeEnter: requiereSesion,
-    load: () => import('@components/pages/ProductosPage.lazy.js')
+    load: () => import('@pages/ProductosPage.lazy.js')
   },
   {
     path: '/admin/productos/:id',
@@ -225,7 +225,7 @@ export const routes = [
     title: ({ params }) => `Editar producto #${params.id}`,
     layout: 'AdminLayout',
     beforeEnter: requiereSesion,
-    load: () => import('@components/pages/ProductoEditarPage.lazy.js')
+    load: () => import('@pages/ProductoEditarPage.lazy.js')
   }
 ]
 ```
@@ -240,7 +240,7 @@ export const routes = [
 
 ```js
 /**
- * src/components/admin/AdminLayout.js
+ * src/app/components/admin/AdminLayout.js
  *
  * Layout del panel: se declara en las rutas (layout: 'AdminLayout') y el router
  * lo conserva al navegar entre páginas del panel. Recibe { content, title }.
@@ -273,11 +273,11 @@ define('AdminLayout', ({ content, title }) =>
 
 ### Páginas provisionales
 
-`src/components/pages/LoginPage.js` (provisional: entra sin API):
+`src/app/pages/LoginPage.js` (provisional: entra sin API):
 
 ```js
 /**
- * src/components/pages/LoginPage.js
+ * src/app/pages/LoginPage.js
  *
  * Página /login — VERSIÓN PROVISIONAL: entra sin API para probar rutas y guards
  */
@@ -299,11 +299,11 @@ define('LoginPage', () =>
 )
 ```
 
-`src/components/pages/ProductosPage.lazy.js` (provisional):
+`src/app/pages/ProductosPage.lazy.js` (provisional):
 
 ```js
 /**
- * src/components/pages/ProductosPage.lazy.js — VERSIÓN PROVISIONAL
+ * src/app/pages/ProductosPage.lazy.js — VERSIÓN PROVISIONAL
  */
 
 import { define, h, Link } from '@kit'
@@ -315,11 +315,11 @@ define('ProductosPage', () =>
 )
 ```
 
-`src/components/pages/ProductoEditarPage.lazy.js` (provisional):
+`src/app/pages/ProductoEditarPage.lazy.js` (provisional):
 
 ```js
 /**
- * src/components/pages/ProductoEditarPage.lazy.js — VERSIÓN PROVISIONAL
+ * src/app/pages/ProductoEditarPage.lazy.js — VERSIÓN PROVISIONAL
  */
 
 import { define, h } from '@kit'
@@ -354,7 +354,7 @@ VITE_API_URL=https://dummyjson.com
 VITE_API_TIMEOUT=8000
 ```
 
-El kit ya la lee en `src/config/app.js` (desde la 2.4) y la expone como `config.apiUrl` y `config.apiTimeout`. Solo cambia sus valores por defecto para que apunten a esta API:
+El kit ya la lee en `src/app/config.js` (desde la 2.4) y la expone como `config.apiUrl` y `config.apiTimeout`. Solo cambia sus valores por defecto para que apunten a esta API:
 
 ```js
   apiUrl: import.meta.env.VITE_API_URL || 'https://dummyjson.com',
@@ -369,13 +369,13 @@ Los valores por defecto (`|| 'https://dummyjson.com'`) hacen que la app funcione
 
 ```js
 /**
- * src/services/api.js
+ * src/app/services/api.js
  *
  * Cliente HTTP único de la app: URL base, timeout y token salen de la configuración y la sesión
  */
 
 import { HttpClient } from '@kit'
-import config from '@/config/app.js'
+import config from '@app/config.js'
 import { sesion } from '@features/auth/sesion.state.js'
 
 export const api = new HttpClient({
@@ -394,7 +394,7 @@ Toda la app usa este cliente: el timeout, la URL base y la cabecera `Authorizati
 
 ```js
 /**
- * src/services/auth.service.js
+ * src/app/services/auth.service.js
  *
  * Autenticación contra la API (DummyJSON: POST /auth/login)
  */
@@ -423,7 +423,7 @@ El servicio **normaliza** la respuesta: la app trabaja con `{ token, expiraEn, u
 
 ```js
 /**
- * src/services/productos.service.js
+ * src/app/services/productos.service.js
  *
  * Productos (DummyJSON). Nota: PUT y DELETE son simulados por la API, no persisten.
  */
@@ -461,12 +461,12 @@ Sustituye `auth.actions.js` por la versión final, que añade `iniciarSesion`:
 
 ```js
 /**
- * src/features/auth/auth.actions.js
+ * src/app/features/auth/auth.actions.js
  *
  * Acciones de sesión: combinan servicio, estado y navegación
  */
 
-import { login } from '@/services/auth.service.js'
+import { login } from '@app/services/auth.service.js'
 import { guardarSesion, borrarSesion } from './sesion.state.js'
 import { navigate } from '@kit'
 
@@ -492,7 +492,7 @@ Y la página de login provisional por el formulario real:
 
 ```js
 /**
- * src/components/pages/LoginPage.js
+ * src/app/pages/LoginPage.js
  *
  * Página /login
  */
@@ -557,14 +557,14 @@ Sustituye `ProductosPage.lazy.js` por la versión final:
 
 ```js
 /**
- * src/components/pages/ProductosPage.lazy.js
+ * src/app/pages/ProductosPage.lazy.js
  *
  * Página /admin/productos: búsqueda y paginación en la URL, borrado optimista.
  * Es *.lazy.js: se descarga la primera vez que se visita la ruta.
  */
 
 import { define, h, signal, computed, untrack, resource, For, Show, Link, navigate, currentQuery, buildQueryString } from '@kit'
-import * as productosService from '@/services/productos.service.js'
+import * as productosService from '@app/services/productos.service.js'
 
 const precio = new Intl.NumberFormat('es', { style: 'currency', currency: 'USD' })
 const rutaListado = (params) => `/admin/productos${buildQueryString(params)}`
@@ -677,13 +677,13 @@ Sustituye `ProductoEditarPage.lazy.js` por la versión final:
 
 ```js
 /**
- * src/components/pages/ProductoEditarPage.lazy.js
+ * src/app/pages/ProductoEditarPage.lazy.js
  *
  * Página /admin/productos/:id: formulario con validación en vivo
  */
 
 import { define, h, signal, computed, resource, Show, Link, navigate, buildQueryString } from '@kit'
-import * as productosService from '@/services/productos.service.js'
+import * as productosService from '@app/services/productos.service.js'
 
 const formulario = (producto) => {
   // bind:value: el texto es string y los campos type=number guardan números (vacío → null)
@@ -773,7 +773,7 @@ Tres niveles de tests, todos sin red: `fetch` se sustituye por un doble controla
 
 ### Servicios: ¿hablamos bien con la API?
 
-`src/services/servicios.test.js`:
+`src/app/services/servicios.test.js`:
 
 ```js
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
@@ -828,7 +828,7 @@ describe('servicios', () => {
 
 ### Sesión y guards: ¿las reglas de acceso son correctas?
 
-`src/features/auth/auth.test.js`:
+`src/app/features/auth/auth.test.js`:
 
 ```js
 import { describe, it, expect, beforeEach } from 'vitest'
@@ -878,13 +878,13 @@ describe('sesión y guards', () => {
 
 ### Integración: ¿funciona el panel completo?
 
-`src/components/pages/panel.test.js`:
+`src/app/pages/panel.test.js`:
 
 ```js
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest'
-import '@components/index.js'
+import '@app/index.js'
 import { renderApp, navigate, registerRoutes } from '@kit'
-import { routes } from '@features/router/routes.config.js'
+import { routes } from '@app/routes.js'
 import { sesion } from '@features/auth/sesion.state.js'
 
 const json = (body, status = 200) =>

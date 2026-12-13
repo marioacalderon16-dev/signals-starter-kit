@@ -14,13 +14,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const AYUDA = `Uso:
-  npm run new page <Nombre>             Página en src/components/pages/ y su ruta
+  npm run new page <Nombre>             Página en src/app/pages/ y su ruta
   npm run new -- page <Nombre> --lazy   Página diferida (*.lazy.js + load en la ruta)
   npm run new -- page <Nombre> --path /ruta/propia
   npm run new component <Nombre>        Componente y su test
-  npm run new feature <nombre>          Estado (features/<nombre>/) y su test`
+  npm run new feature <nombre>          Estado (src/app/features/<nombre>/) y su test`
 
-const ROUTES = 'src/features/router/routes.config.js'
+const ROUTES = 'src/app/routes.js'
 
 // - Utilidades de nombres -
 const pascal = (s) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -50,7 +50,7 @@ const escribir = (ruta, contenido) => {
   console.log(`✔ creado ${ruta}`)
 }
 
-// Añade una entrada al final del array `routes` de routes.config.js
+// Añade una entrada al final del array `routes` de src/app/routes.js
 const registrarRuta = (entrada) => {
   const codigo = fs.readFileSync(ROUTES, 'utf8')
 
@@ -158,18 +158,18 @@ if (tipo === 'page') {
   const ruta = opcion('--path') ?? `/${kebab(base)}`
   if (typeof ruta !== 'string' || !ruta.startsWith('/')) fallar('--path debe empezar por "/"')
 
-  const archivo = `src/components/pages/${Nombre}${lazy ? '.lazy' : ''}.js`
-  comprobarLibres(archivo, `src/components/pages/${Nombre}${lazy ? '' : '.lazy'}.js`)
+  const archivo = `src/app/pages/${Nombre}${lazy ? '.lazy' : ''}.js`
+  comprobarLibres(archivo, `src/app/pages/${Nombre}${lazy ? '' : '.lazy'}.js`)
   comprobarRutaLibre(Nombre)
   escribir(archivo, plantillaPagina(Nombre, titulo(base)))
-  const load = lazy ? `, load: () => import('@components/pages/${Nombre}.lazy.js')` : ''
+  const load = lazy ? `, load: () => import('@pages/${Nombre}.lazy.js')` : ''
   registrarRuta(`{ path: '${ruta}', component: '${Nombre}', name: '${kebab(base)}', title: '${titulo(base)}'${load} }`)
   console.log(`\nAbre http://localhost:4321${ruta}`)
 }
 
 if (tipo === 'component') {
   const Nombre = pascal(nombreBruto)
-  const carpeta = `src/components/${kebab(Nombre)}`
+  const carpeta = `src/app/components/${kebab(Nombre)}`
   comprobarLibres(`${carpeta}/${Nombre}.js`, `${carpeta}/${Nombre}.test.js`)
   escribir(`${carpeta}/${Nombre}.js`, plantillaComponente(Nombre))
   escribir(`${carpeta}/${Nombre}.test.js`, plantillaTestComponente(Nombre))
@@ -178,7 +178,7 @@ if (tipo === 'component') {
 
 if (tipo === 'feature') {
   const nombre = camel(nombreBruto)
-  const carpeta = `src/features/${kebab(nombre)}`
+  const carpeta = `src/app/features/${kebab(nombre)}`
   comprobarLibres(`${carpeta}/${kebab(nombre)}.state.js`, `${carpeta}/${kebab(nombre)}.test.js`)
   escribir(`${carpeta}/${kebab(nombre)}.state.js`, plantillaFeature(nombre))
   escribir(`${carpeta}/${kebab(nombre)}.test.js`, plantillaTestFeature(nombre).replace(`./${nombre}.state.js`, `./${kebab(nombre)}.state.js`))

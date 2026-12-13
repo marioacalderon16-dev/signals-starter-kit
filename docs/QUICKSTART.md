@@ -25,19 +25,18 @@ En unos 20 minutos vas a construir una **lista de tareas** completa: añadir, ma
 Archivos que vas a crear:
 
 ```
-src/
+src/app/
 ├── features/tareas/
 │   ├── tareas.state.js      # 1. Estado
 │   └── tareas.test.js       # 8. Tests
-└── components/
-    ├── tareas/
-    │   ├── TareaItem.js     # 2. Una fila
-    │   ├── ListaTareas.js   # 3. La lista
-    │   ├── NuevaTarea.js    # 4. El formulario
-    │   └── FiltrosTareas.js # 5. Los filtros
-    └── pages/
-        ├── TareasPage.js    # 6. La página
-        └── TareaPage.js     # 7. El detalle
+├── components/tareas/
+│   ├── TareaItem.js         # 2. Una fila
+│   ├── ListaTareas.js       # 3. La lista
+│   ├── NuevaTarea.js        # 4. El formulario
+│   └── FiltrosTareas.js     # 5. Los filtros
+└── pages/
+    ├── TareasPage.js        # 6. La página
+    └── TareaPage.js         # 7. El detalle
 ```
 
 ## 0. Consigue el kit
@@ -95,11 +94,11 @@ npm run dev
 
 Un **signal** guarda un valor y avisa a quien lo lea cuando cambia. Un **computed** es un valor derivado de otros signals que se recalcula solo.
 
-Crea `src/features/tareas/tareas.state.js`:
+Crea `src/app/features/tareas/tareas.state.js`:
 
 ```js
 /**
- * src/features/tareas/tareas.state.js
+ * src/app/features/tareas/tareas.state.js
  *
  * Estado y acciones de la lista de tareas
  */
@@ -149,11 +148,11 @@ Fíjate en cuatro cosas:
 
 Los componentes son funciones que devuelven un elemento del DOM. Se registran con `define` y se usan con `c('Nombre', props)`. Para crear elementos se usa `h(etiqueta, atributos, ...hijos)`.
 
-Crea `src/components/tareas/TareaItem.js`:
+Crea `src/app/components/tareas/TareaItem.js`:
 
 ```js
 /**
- * src/components/tareas/TareaItem.js
+ * src/app/components/tareas/TareaItem.js
  *
  * Una fila de la lista
  */
@@ -185,15 +184,15 @@ define('TareaItem', ({ tarea }) =>
 - **`checked: tarea.hecha`:** los atributos aceptan valores normales o signals. Aquí, la clase del enlace también depende de si la tarea está hecha.
 - **`Link`:** crea un enlace que navega **sin recargar** la página (también funcionaría un `<a href>` normal: el router intercepta los enlaces internos). `Link` además añade la base de despliegue y puede marcar el enlace activo.
 
-No hace falta importar este archivo en ningún sitio: todo `.js` dentro de una subcarpeta de `src/components/` se registra solo.
+No hace falta importar este archivo en ningún sitio: todo `.js` de `src/app/components/` y `src/app/pages/` se registra solo.
 
 ## 3. La lista: `For` y `Show`
 
-Crea `src/components/tareas/ListaTareas.js`:
+Crea `src/app/components/tareas/ListaTareas.js`:
 
 ```js
 /**
- * src/components/tareas/ListaTareas.js
+ * src/app/components/tareas/ListaTareas.js
  *
  * La lista: For pinta una fila por tarea y Show el aviso de lista vacía
  */
@@ -219,11 +218,11 @@ define('ListaTareas', () =>
 
 ## 4. El formulario
 
-Crea `src/components/tareas/NuevaTarea.js`:
+Crea `src/app/components/tareas/NuevaTarea.js`:
 
 ```js
 /**
- * src/components/tareas/NuevaTarea.js
+ * src/app/components/tareas/NuevaTarea.js
  *
  * Formulario para añadir tareas
  */
@@ -262,11 +261,11 @@ define('NuevaTarea', () => {
 
 ## 5. Filtros en la URL
 
-Crea `src/components/tareas/FiltrosTareas.js`:
+Crea `src/app/components/tareas/FiltrosTareas.js`:
 
 ```js
 /**
- * src/components/tareas/FiltrosTareas.js
+ * src/app/components/tareas/FiltrosTareas.js
  *
  * Filtros que viven en la URL (?filtro=pendientes)
  */
@@ -306,11 +305,11 @@ Este componente **no es reactivo** y aun así se actualiza: los `computed` que p
 
 ## 6. La página y sus rutas
 
-Crea `src/components/pages/TareasPage.js`:
+Crea `src/app/pages/TareasPage.js`:
 
 ```js
 /**
- * src/components/pages/TareasPage.js
+ * src/app/pages/TareasPage.js
  *
  * Página /tareas
  */
@@ -327,7 +326,7 @@ define('TareasPage', () =>
 )
 ```
 
-Y registra las dos rutas nuevas en `src/features/router/routes.config.js`, dentro del array `routes`:
+Y registra las dos rutas nuevas en `src/app/routes.js`, dentro del array `routes`:
 
 ```js
 export const routes = [
@@ -347,11 +346,11 @@ Abre http://localhost:4321/tareas y añade unas tareas.
 
 ## 7. El detalle: parámetros de ruta y `onCleanup`
 
-Crea `src/components/pages/TareaPage.js`:
+Crea `src/app/pages/TareaPage.js`:
 
 ```js
 /**
- * src/components/pages/TareaPage.js
+ * src/app/pages/TareaPage.js
  *
  * Página /tareas/:id
  */
@@ -397,7 +396,7 @@ En http://localhost:4321/tareas comprueba que:
 
 ## 8. Tests
 
-Como el estado vive en su propio módulo, se prueba sin tocar el DOM. Crea `src/features/tareas/tareas.test.js`:
+Como el estado vive en su propio módulo, se prueba sin tocar el DOM. Crea `src/app/features/tareas/tareas.test.js`:
 
 ```js
 import { describe, it, expect, beforeEach } from 'vitest'
@@ -486,5 +485,5 @@ npm run preview
 - Da el salto profesional con el [tutorial del panel de administración](TUTORIAL-PANEL.md): login, rutas protegidas, CRUD, tests, CI y despliegue.
 - Explora las [recetas](RECETAS.md): siete ejemplos cortos (formulario con validación, datos de una API, reloj, tema oscuro, rutas con params…).
 - Conecta una API real con `resource` y `HttpClient` (los dos en `'@kit'`): carga, error, cancelación y timeout incluidos. La [receta 4](RECETAS.md#4-datos-de-una-api) lo muestra.
-- Lee los tests de `src/core/` y `src/features/` como documentación ejecutable de cada pieza.
+- Lee los tests de `src/kit/core/` y `src/app/features/` como documentación ejecutable de cada pieza.
 - Repasa el [README](../README.md) para la referencia de todas las APIs.

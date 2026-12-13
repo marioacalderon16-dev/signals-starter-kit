@@ -12,7 +12,7 @@ Siete ejemplos cortos e independientes, cada uno con un caso distinto. Todos usa
 | 6 | [Tema claro / oscuro](#6-tema-claro--oscuro) | `persist` + `effect` sobre el documento |
 | 7 | [Ruta con parámetros](#7-ruta-con-parámetros) | `Link`, `generateUrl`, `title` y `params` decodificados |
 
-**Cómo usarlas:** guarda cada componente en `src/components/recetas/` (se registra solo) y muéstralo desde cualquier página con `c('NombreDelComponente')`. Al final tienes una [página para probarlas todas](#pruébalas-todas-en-una-página).
+**Cómo usarlas:** guarda cada componente en `src/app/components/recetas/` (se registra solo) y muéstralo desde cualquier página con `c('NombreDelComponente')`. Al final tienes una [página para probarlas todas](#pruébalas-todas-en-una-página).
 
 > ¿Aún no tienes el kit? Empieza por el paso 0 del [tutorial de inicio rápido](QUICKSTART.md#0-consigue-el-kit).
 
@@ -21,9 +21,9 @@ Siete ejemplos cortos e independientes, cada uno con un caso distinto. Todos usa
 Ya viene en el kit: lo ves en la página de inicio, en "Demo en vivo". El estado vive en su propio módulo:
 
 ```js
-// src/features/contador/contador.state.js
+// src/app/features/contador/contador.state.js
 /**
- * src/features/contador/contador.state.js
+ * src/app/features/contador/contador.state.js
  *
  * Ejemplo básico: un signal, un computed y tres acciones
  */
@@ -45,9 +45,9 @@ export const reiniciar = () => contador.set(0)
 Y el componente pasa el signal y el `computed` directamente a `h()`:
 
 ```js
-// src/components/contador/Contador.js
+// src/app/components/contador/Contador.js
 /**
- * src/components/contador/Contador.js
+ * src/app/components/contador/Contador.js
  *
  * Componente contador (ejemplo básico)
  */
@@ -83,7 +83,7 @@ define('Contador', () =>
 ## 2. Mostrar / ocultar
 
 ```js
-// src/components/recetas/MostrarOcultar.js
+// src/app/components/recetas/MostrarOcultar.js
 import { define, h, signal, computed, Show } from '@kit'
 
 define('MostrarOcultar', () => {
@@ -108,7 +108,7 @@ define('MostrarOcultar', () => {
 ## 3. Formulario con validación en vivo
 
 ```js
-// src/components/recetas/FormularioEmail.js
+// src/app/components/recetas/FormularioEmail.js
 import { define, h, signal, computed, Show } from '@kit'
 
 define('FormularioEmail', () => {
@@ -150,7 +150,7 @@ define('FormularioEmail', () => {
 Usa [JSONPlaceholder](https://jsonplaceholder.typicode.com), una API pública de prueba.
 
 ```js
-// src/components/recetas/ListaUsuarios.js
+// src/app/components/recetas/ListaUsuarios.js
 import { define, h, computed, Show, For, resource, HttpClient } from '@kit'
 
 const api = new HttpClient({ baseUrl: 'https://jsonplaceholder.typicode.com', timeout: 5000 })
@@ -179,7 +179,7 @@ define('ListaUsuarios', () => {
 ## 5. Reloj
 
 ```js
-// src/components/recetas/Reloj.js
+// src/app/components/recetas/Reloj.js
 import { define, h, signal, computed, onCleanup } from '@kit'
 
 define('Reloj', () => {
@@ -208,7 +208,7 @@ Primero, activa el modo oscuro por clase en `src/style.css`, debajo de los `@plu
 El estado, con persistencia:
 
 ```js
-// src/features/tema/tema.state.js
+// src/app/features/tema/tema.state.js
 import { signal, effect, persist } from '@kit'
 
 export const tema = signal('claro')
@@ -225,7 +225,7 @@ export const alternarTema = () => tema.set(tema.get() === 'oscuro' ? 'claro' : '
 Y el botón:
 
 ```js
-// src/components/recetas/BotonTema.js
+// src/app/components/recetas/BotonTema.js
 import { define, h, computed } from '@kit'
 import { tema, alternarTema } from '@features/tema/tema.state.js'
 
@@ -243,7 +243,7 @@ define('BotonTema', () =>
 
 ## 7. Ruta con parámetros
 
-Registra la ruta en `src/features/router/routes.config.js`:
+Registra la ruta en `src/app/routes.js`:
 
 ```js
 { path: '/saludo/:nombre', component: 'SaludoPage', name: 'saludo', title: ({ params }) => `Hola, ${params.nombre}` }
@@ -252,9 +252,9 @@ Registra la ruta en `src/features/router/routes.config.js`:
 Y crea la página:
 
 ```js
-// src/components/pages/SaludoPage.js
+// src/app/pages/SaludoPage.js
 import { define, h, Link } from '@kit'
-import { generateUrl } from '@features/router/routes.config.js'
+import { generateUrl } from '@kit'
 
 define('SaludoPage', ({ params }) =>
   h('main', { className: 'mx-auto max-w-lg space-y-4 p-6' },
@@ -275,7 +275,7 @@ define('SaludoPage', ({ params }) =>
 ## Pruébalas todas en una página
 
 ```js
-// src/components/pages/RecetasPage.js
+// src/app/pages/RecetasPage.js
 import { define, h, c, Link } from '@kit'
 
 const tarjeta = (titulo, contenido) =>

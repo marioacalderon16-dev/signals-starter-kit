@@ -89,33 +89,31 @@ Definidas en `.env` (no se versiona; usa `.env.example` como plantilla):
 
 ```
 src/
-├── main.js                  # Punto de entrada: registra las rutas y monta App en #app
-├── kit.js                   # API pública del kit: import { … } from '@kit'
+├── main.js                  # Punto de entrada: une el kit con la app y la monta en #app
 ├── style.css                # Tailwind
-├── config/app.js            # Configuración leída de .env
-├── core/
-│   ├── signal.js            # Reactividad: signal, computed, effect, Batch, untrack, createRoot, onCleanup, getOwner, runWithOwner
-│   ├── resource.js          # resource(): datos asíncronos con carga, error y cancelación
-│   └── httpClient.js        # Cliente HTTP sobre fetch (timeout, AbortSignal, errores con status)
-├── components/
-│   ├── Component.js         # define, c, render, renderApp
-│   ├── App.js, Router.js    # Componente raíz y router
-│   ├── index.js             # Autoregistra los componentes de todas las subcarpetas
-│   ├── pages/               # Páginas (una por ruta)
-│   ├── contador/            # Ejemplo básico: contador
-│   └── weather/             # Ejemplo: tarjeta del clima
-├── features/
-│   ├── dom/dom.js           # h(), fragment, bindings reactivos
-│   ├── router/              # Estado, utilidades y tabla de rutas
-│   ├── contador/            # Estado del contador
-│   └── weather/             # Estado del clima
-├── shared/
+├── kit/                     # El framework: no depende de nada de src/app
+│   ├── index.js             # API pública: import { … } from '@kit'
+│   ├── config.js            # Lo que el kit lee de .env (nombre de la app)
+│   ├── core/                # signal, resource, debounced, on, httpClient
+│   ├── dom/                 # h(), For, Show, Dynamic, bindings reactivos
+│   ├── component/           # define, c, render, renderApp
+│   ├── router/              # Router, Link, estado, utilidades y base de despliegue
 │   ├── utils/               # logger, persist (signals en localStorage)
 │   └── devtools/            # Panel de desarrollo (solo en npm run dev)
+└── app/                     # Tu aplicación
+    ├── App.js               # Componente raíz
+    ├── index.js             # Registra App, las páginas y los componentes
+    ├── routes.js            # Tabla de rutas
+    ├── config.js            # Configuración leída de .env
+    ├── pages/               # Páginas (una por ruta)
+    ├── components/          # Componentes (contador, weather…)
+    └── features/            # Estado y lógica, sin DOM
 scripts/new.js               # Generador de código: npm run new
 ```
 
-Alias de importación: `@kit` (la API pública), `@` (src), `@core`, `@components`, `@features`, `@shared`.
+`src/kit/` es el framework y `src/app/` tu aplicación. El kit nunca importa nada de la app (un test lo comprueba), así que para actualizarlo basta con reemplazar `src/kit/`.
+
+Alias de importación: `@kit` (la API pública), `@kit/…` (módulos internos), `@app`, `@pages`, `@components`, `@features` (dentro de `src/app/`) y `@` (src).
 
 ## Conceptos
 
@@ -125,9 +123,9 @@ Todo lo público se importa desde un único sitio:
 import { signal, computed, effect, resource, h, For, Show, define, c, Link, navigate, currentQuery } from '@kit'
 ```
 
-`@kit` (`src/kit.js`) reexporta la reactividad, el DOM, los componentes, el router, `HttpClient` y `persist`. Los módulos internos (`@core/…`, `@features/…`) siguen disponibles para usos avanzados. `generateUrl` se importa de `@features/router/routes.config.js`.
+`@kit` (`src/kit/index.js`) reexporta la reactividad, el DOM, los componentes, el router (incluido `generateUrl`), `HttpClient`, `persist` y `logger`. Los módulos internos (`@kit/core/…`, `@kit/dom/…`) siguen disponibles para usos avanzados.
 
-> **Novedad de la 2.0:** las rutas se registran en `main.js` con `registerRoutes(routes)` (ver [Router](#router) y el [CHANGELOG](CHANGELOG.md)). Gracias a eso, los guards y todo tu código pueden importar `'@kit'` sin restricciones.
+> **Novedad de la 3.0:** el framework vive en `src/kit/` y tu aplicación en `src/app/`. Para migrar un proyecto de la 2.x, sigue el [CHANGELOG](CHANGELOG.md#300).
 
 ### Signals
 
@@ -318,13 +316,13 @@ define('Saludo', ({ nombre }) => h('p', {}, `Hola, ${nombre}`))
 h('div', {}, c('Saludo', { nombre: 'Ana' }))
 ```
 
-Cualquier archivo `.js` dentro de una subcarpeta de `src/components/` se registra automáticamente (los `*.test.js` se excluyen).
+Cualquier archivo `.js` de `src/app/pages/` o `src/app/components/` se registra automáticamente (los `*.test.js` y `*.lazy.js` se excluyen).
 
 `define(nombre, fn, true)` crea un componente reactivo: se vuelve a renderizar cuando cambia un signal leído directamente en su cuerpo. Los signals pasados a `h()` se actualizan solos, sin re-render.
 
 ### Router
 
-Las rutas se declaran en `src/features/router/routes.config.js`:
+Las rutas se declaran en `src/app/routes.js`:
 
 ```js
 export const routes = [
@@ -337,7 +335,7 @@ y se registran al arrancar, en `src/main.js` (el kit ya trae esta línea):
 
 ```js
 import { renderApp, registerRoutes } from '@kit'
-import { routes } from '@features/router/routes.config.js'
+import { routes } from '@app/routes.js'
 
 registerRoutes(routes)
 renderApp('App', document.getElementById('app'))
@@ -362,7 +360,7 @@ currentQuery.get() // { color: 'rojo' } — reactivo
 
 - Los enlaces internos `<a href="/...">` navegan sin recargar la página. Los externos, `target="_blank"`, `download` y los clics con modificadores (Ctrl/Cmd…) se dejan al navegador.
 - Las rutas ignoran la query, el hash y la barra final: `/products/7/?x=1` coincide con `/products/:id`.
-- `generateUrl('product', { id: 7 })` construye la URL de una ruta por su nombre.
+- `generateUrl('product', { id: 7 })` (de `'@kit'`) construye la URL de una ruta registrada por su nombre.
 - `goBack()` y `goForward()` equivalen a los botones atrás y adelante del navegador. `matchRoute(path)` devuelve `{ name, component, params, route }` de la ruta que coincide, o `null`.
 
 #### La query como estado: `setQuery`
@@ -454,7 +452,7 @@ Sin ruta que coincida, el router muestra "Página no encontrada (404)". Para usa
 #### Carga diferida de páginas
 
 ```js
-{ path: '/admin', component: 'AdminPage', load: () => import('@components/pages/Admin.lazy.js') }
+{ path: '/admin', component: 'AdminPage', load: () => import('@pages/Admin.lazy.js') }
 ```
 
 - La página se descarga en su propio archivo JS la primera vez que se visita la ruta (mientras, se muestra "Cargando…").
@@ -482,11 +480,11 @@ npm run new feature carrito
 
 | Comando | Crea |
 |---|---|
-| `page Productos` | `components/pages/ProductosPage.js` y la ruta `/productos` (con `title`) en `routes.config.js` |
+| `page Productos` | `src/app/pages/ProductosPage.js` y la ruta `/productos` (con `title`) en `src/app/routes.js` |
 | `page Admin --lazy` | `AdminPage.lazy.js` y su ruta con `load` (se descarga bajo demanda) |
 | `page … --path /ruta` | La ruta con el path que elijas |
-| `component TarjetaProducto` | `components/tarjeta-producto/TarjetaProducto.js` y su test |
-| `feature carrito` | `features/carrito/carrito.state.js` y su test |
+| `component TarjetaProducto` | `src/app/components/tarjeta-producto/TarjetaProducto.js` y su test |
+| `feature carrito` | `src/app/features/carrito/carrito.state.js` y su test |
 
 Las opciones que empiezan por `--` necesitan el `--` de npm delante (`npm run new -- page Admin --lazy`); si no, npm se las queda y el script no las recibe.
 
@@ -501,7 +499,7 @@ No se incluye en el build de producción. Para ocultarla también en desarrollo,
 
 ## Convenciones
 
-- Estado de cada funcionalidad en `src/features/<nombre>/<nombre>.state.js`.
-- Componentes en `src/components/<carpeta>/`, registrados con `define('NombreEnPascalCase', fn)`.
+- Estado de cada funcionalidad en `src/app/features/<nombre>/<nombre>.state.js`.
+- Componentes en `src/app/components/<carpeta>/`, registrados con `define('NombreEnPascalCase', fn)`.
 - Tests junto al código que prueban, con el sufijo `.test.js`.
 - Código y comentarios en español, sin punto y coma.

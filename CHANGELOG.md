@@ -1,5 +1,44 @@
 # Changelog
 
+## 3.0.0
+
+El framework y la aplicación se separan: `src/kit/` es el kit (no se toca) y `src/app/` es tu código. El kit no importa nada de la app, así que actualizarlo es reemplazar `src/kit/`.
+
+### Cambiado (incompatible)
+
+- **Nueva estructura de carpetas:**
+
+  | Antes (2.x) | Ahora (3.0) |
+  |---|---|
+  | `src/kit.js` | `src/kit/index.js` |
+  | `src/core/`, `src/features/dom/`, `src/features/router/` | `src/kit/core/`, `src/kit/dom/`, `src/kit/router/` |
+  | `src/components/Component.js`, `Router.js` | `src/kit/component/`, `src/kit/router/` |
+  | `src/shared/utils/`, `src/shared/devtools/` | `src/kit/utils/`, `src/kit/devtools/` |
+  | `src/features/router/routes.config.js` | `src/app/routes.js` |
+  | `src/config/app.js` | `src/app/config.js` |
+  | `src/components/App.js`, `index.js` | `src/app/App.js`, `src/app/index.js` |
+  | `src/components/pages/` | `src/app/pages/` |
+  | `src/components/<carpeta>/`, `src/features/<carpeta>/` | `src/app/components/<carpeta>/`, `src/app/features/<carpeta>/` |
+
+- **Alias:** `@components`, `@features` y el nuevo `@pages` apuntan dentro de `src/app/`; `@app` es `src/app/`. Se eliminan `@core` y `@shared`: los módulos internos están en `@kit/…` (`@kit/core/signal.js`).
+- **`generateUrl` y `getRouteByName` se importan de `'@kit'`** y usan las rutas registradas. `src/app/routes.js` solo exporta `routes`.
+- **El componente `Router` lo registra el kit** al importar `'@kit'`; `src/app/index.js` registra `App`, las páginas y los componentes.
+- **Las rutas diferidas** del generador usan `load: () => import('@pages/X.lazy.js')`.
+
+### Añadido
+
+- **`logger`** en `'@kit'`.
+- **Test de frontera:** falla si un archivo de `src/kit/` importa algo de `src/app/`.
+- **[Tutorial paso a paso](docs/TUTORIAL.md):** 15 pasos cortos para aprender el kit.
+
+### Migrar desde la 2.x
+
+1. Copia `src/kit/`, `src/main.js`, `src/app/index.js` y `vite.config.js` (alias) de la 3.0.
+2. Mueve tus archivos según la tabla: páginas a `src/app/pages/`, componentes a `src/app/components/`, estado a `src/app/features/`, rutas a `src/app/routes.js` y config a `src/app/config.js`.
+3. Cambia `import { generateUrl } from '@features/router/routes.config.js'` por `import { generateUrl } from '@kit'`, y `@components/pages/` por `@pages/` en los `load` de las rutas.
+4. Sustituye los imports de `@core/…` y `@shared/…` por `'@kit'` (o `@kit/…`).
+5. `npm test` y `npm run build`.
+
 ## 2.4.0
 
 Mejoras encontradas al usar el kit en formularios, modales y proyectos propios. Todas son compatibles: actualizar no requiere tocar nada.

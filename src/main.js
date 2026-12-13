@@ -1,27 +1,22 @@
 /**
  * src/main.js
- * 
- * Punto de entrada de la aplicación
+ *
+ * Punto de entrada: une el kit (src/kit) con la app (src/app) y la arranca
  */
 
-// 1. Importar estilos (Vite los procesa automáticamente) 
- 
+// 1. Estilos (Vite los procesa automáticamente)
 import './style.css'
 
-// 2. Importar configuración y el logger
-import config from './config/app.js'
-import { logger } from './shared/utils/logger.js'
+// 2. Kit, configuración y rutas de la app
+import { renderApp, registerRoutes, logger } from '@kit'
+import config from '@app/config.js'
+import { routes } from '@app/routes.js'
 
-// 3. Registrar todos los componentes desde el barrel
-import '@components/index.js'
+// 3. Registrar los componentes de la app (App, páginas y componentes)
+import '@app/index.js'
 
-// 4. Importar la función para renderizar y registrar las rutas de la app
-import { renderApp, registerRoutes } from '@kit'
-import { routes } from '@features/router/routes.config.js'
-
-registerRoutes(routes) // v2: el router ya no importa routes.config.js por su cuenta
-
-// Actualizar título
+// 4. Registrar las rutas y poner el título
+registerRoutes(routes)
 document.title = config.name
 
 // 5. Arrancar la aplicación
@@ -34,5 +29,5 @@ if (appContainer) {
 
 // 6. Devtools solo en desarrollo (no llegan al build). Desactívalas con VITE_DEVTOOLS=false
 if (import.meta.env.DEV && import.meta.env.VITE_DEVTOOLS !== 'false') {
-  import('@shared/devtools/devtools.js').then(({ startDevtools }) => startDevtools())
+  import('@kit/devtools/devtools.js').then(({ startDevtools }) => startDevtools())
 }
