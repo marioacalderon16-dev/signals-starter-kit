@@ -488,6 +488,55 @@ npm run new feature carrito
 
 Las opciones que empiezan por `--` necesitan el `--` de npm delante (`npm run new -- page Admin --lazy`); si no, npm se las queda y el script no las recibe.
 
+## App para celular (Capacitor)
+
+La misma app puede instalarse en Android e iPhone con [Capacitor](https://capacitorjs.com), que la envuelve en una app nativa. No hay que cambiar el código del kit.
+
+Necesitas [Android Studio](https://developer.android.com/studio) para Android, y una Mac con Xcode para iPhone.
+
+**1. Instala Capacitor** (dentro de la carpeta del proyecto):
+
+```bash
+npm install @capacitor/core @capacitor/android @capacitor/ios
+npm install -D @capacitor/cli
+npx cap init "Mi app" com.tuempresa.miapp --web-dir dist
+```
+
+`com.tuempresa.miapp` es el identificador único de la app en las tiendas: elige uno propio y no lo cambies después. `--web-dir dist` le dice a Capacitor que la app es lo que deja `npm run build`.
+
+**2. Crea los proyectos nativos:**
+
+```bash
+npm run build
+npx cap add android
+npx cap add ios
+```
+
+Aparecen las carpetas `android/` e `ios/`. Guárdalas en git: ahí van el icono, los permisos y los ajustes de cada tienda.
+
+**3. Añade estos scripts** a `package.json`:
+
+```json
+"cap:sync": "npm run build && cap sync",
+"android": "npm run cap:sync && cap open android",
+"ios": "npm run cap:sync && cap open ios"
+```
+
+**4. Ábrela en el celular o en el emulador:**
+
+```bash
+npm run android
+```
+
+Abre Android Studio con la app ya construida; pulsa ▶ para instalarla. Con `npm run ios` pasa lo mismo en Xcode. Repite el comando cada vez que cambies el código: el celular no se recarga solo.
+
+**Ten en cuenta:**
+
+- **La API, con su dirección completa.** En el celular no existe el proxy de Vite: pon en `.env` `VITE_API_URL=https://tu-servidor.com/api`, no una ruta relativa.
+- **Permitir el origen de la app en tu API.** Las peticiones llegan desde `https://localhost` (Android) y `capacitor://localhost` (iPhone). Tu servidor debe aceptarlos en CORS.
+- **No uses `base` de subruta.** La app se sirve en la raíz, así que deja `base` como está en `vite.config.js`. El router funciona igual que en la web.
+- **Funciones del teléfono** (ubicación, cámara, notificaciones, compartir…): cada una es un plugin de Capacitor. Por ejemplo `npm install @capacitor/geolocation`, después `npm run cap:sync`, y en el código `import { Geolocation } from '@capacitor/geolocation'`. Los permisos se declaran en `android/` e `ios/` (cada plugin dice cuáles en su documentación).
+
 ## Devtools
 
 En `npm run dev` aparece una insignia en la esquina inferior derecha:
