@@ -2,7 +2,7 @@
 
 Starter kit para construir SPAs en JavaScript vanilla con un mini-framework reactivo propio: **signals**, una función `h()` para crear DOM, componentes registrados por nombre y un router basado en la History API. Sin React ni Vue: todo el framework son unos pocos archivos que puedes leer y modificar.
 
-> **Versión 2.4.** Novedades: `runWithOwner`, grupos de radio con `bind:value`, `bindProp`, `bindAttr`, `goBack`, `goForward` y `matchRoute` en `'@kit'`, y `config.apiUrl` / `config.apiTimeout`. En la 2.3.1, `computed` solo avisa si su valor cambia, y en la 2.3 llegó `on()` para eventos de `document` o `window`. Detalle en el [CHANGELOG](CHANGELOG.md). Si vienes de la 1.x, la migración es una línea en `main.js`. La 1.x sigue disponible con la etiqueta `v1.0.0`.
+> **Versión 3.0.** El framework vive en `src/kit/` y tu aplicación en `src/app/`: actualizar el kit es reemplazar `src/kit/`. Llegan `logger` en `'@kit'`, el alias `@pages` y un [tutorial paso a paso](docs/TUTORIAL.md). Si vienes de la 2.x, la migración está en el [CHANGELOG](CHANGELOG.md#300). La 1.x sigue disponible con la etiqueta `v1.0.0`.
 
 Incluye una página de presentación con dos ejemplos en vivo (un contador básico y una tarjeta del clima), más los tests del kit (`npm test`).
 
